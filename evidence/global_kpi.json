@@ -1,0 +1,10 @@
+{
+    "sales": 2297200.86,
+    "profit": 286397.02,
+    "margin": 12.47,
+    "orders": 5009,
+    "customers": 793,
+    "validation_checks": 100,
+    "validation_passed": 100,
+    "functional_match_pct": 100.0
+}
