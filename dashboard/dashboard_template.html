@@ -1,7 +1,9 @@
 <!DOCTYPE html>
 <html lang="es">
+
 <head>
     <meta charset="UTF-8">
+
     <meta
         name="viewport"
         content="width=device-width, initial-scale=1.0"
@@ -9,51 +11,96 @@
 
     <title>Retail Analytics Dashboard</title>
 
+    <!--
+        Chart.js fijado a una versión concreta para garantizar
+        reproducibilidad del dashboard.
+    -->
     <script
-        src="https://cdn.jsdelivr.net/npm/chart.js"
+        src="https://cdn.jsdelivr.net/npm/chart.js@4.6.2/dist/chart.umd.min.js"
     ></script>
 
     <style>
+        * {
+            box-sizing: border-box;
+        }
+
         body {
-            font-family: Arial, sans-serif;
+            font-family:
+                Arial,
+                Helvetica,
+                sans-serif;
+
             margin: 0;
             padding: 24px;
+
             background: #f5f5f5;
+            color: #222;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
         }
 
         h1 {
+            margin-top: 0;
             margin-bottom: 8px;
         }
 
         .description {
+            margin-top: 0;
             margin-bottom: 24px;
+            color: #555;
         }
 
         .filters {
             display: flex;
             flex-wrap: wrap;
             gap: 12px;
+
             margin-bottom: 24px;
         }
 
         select {
-            padding: 8px;
+            padding: 10px 12px;
+
+            border: 1px solid #ccc;
+            border-radius: 6px;
+
+            background: white;
+
+            min-width: 180px;
         }
 
         .kpis {
             display: grid;
+
             grid-template-columns:
-                repeat(auto-fit, minmax(180px, 1fr));
+                repeat(
+                    auto-fit,
+                    minmax(180px, 1fr)
+                );
+
             gap: 16px;
+
             margin-bottom: 32px;
         }
 
         .card {
             background: white;
-            padding: 16px;
+
+            padding: 18px;
+
             border-radius: 8px;
+
             box-shadow:
-                0 2px 8px rgba(0, 0, 0, 0.08);
+                0 2px 8px
+                rgba(0, 0, 0, 0.08);
+        }
+
+        .card-title {
+            color: #555;
+            margin-bottom: 8px;
         }
 
         .kpi-value {
@@ -63,162 +110,325 @@
 
         .charts {
             display: grid;
+
             grid-template-columns:
-                repeat(auto-fit, minmax(320px, 1fr));
+                repeat(
+                    auto-fit,
+                    minmax(420px, 1fr)
+                );
+
             gap: 24px;
         }
 
-        canvas {
+        .chart-container {
             background: white;
-            padding: 16px;
+
+            padding: 20px;
+
             border-radius: 8px;
+
+            box-shadow:
+                0 2px 8px
+                rgba(0, 0, 0, 0.08);
+
+            min-height: 380px;
+        }
+
+        .chart-container canvas {
+            width: 100% !important;
+            height: 330px !important;
+        }
+
+        .footer {
+            margin-top: 32px;
+
+            font-size: 0.9rem;
+
+            color: #666;
+        }
+
+        @media (
+            max-width: 600px
+        ) {
+
+            body {
+                padding: 12px;
+            }
+
+            .charts {
+                grid-template-columns: 1fr;
+            }
+
+            .chart-container {
+                min-width: 0;
+            }
         }
     </style>
 </head>
 
 <body>
 
-    <h1>Retail Analytics Dashboard</h1>
+<div class="container">
+
+    <h1>
+        Retail Analytics Dashboard
+    </h1>
 
     <p class="description">
-        Dashboard reproducible asociado a la arquitectura
-        analítica cloud descrita en el artículo científico.
+        Dashboard interactivo reproducible asociado a la
+        arquitectura analítica cloud de bajo costo de entrada
+        para PYMEs del sector retail.
     </p>
+
+
+    <!-- ================================================== -->
+    <!-- FILTROS                                            -->
+    <!-- ================================================== -->
 
     <div class="filters">
 
         <select id="yearFilter">
-            <option value="">Todos los años</option>
+            <option value="">
+                Todos los años
+            </option>
         </select>
 
         <select id="regionFilter">
-            <option value="">Todas las regiones</option>
+            <option value="">
+                Todas las regiones
+            </option>
         </select>
 
         <select id="categoryFilter">
-            <option value="">Todas las categorías</option>
+            <option value="">
+                Todas las categorías
+            </option>
         </select>
 
         <select id="segmentFilter">
-            <option value="">Todos los segmentos</option>
+            <option value="">
+                Todos los segmentos
+            </option>
         </select>
 
     </div>
 
+
+    <!-- ================================================== -->
+    <!-- KPI                                                -->
+    <!-- ================================================== -->
+
     <div class="kpis">
 
         <div class="card">
-            <div>Ventas</div>
+
+            <div class="card-title">
+                Ventas
+            </div>
+
             <div
                 id="salesKpi"
                 class="kpi-value"
             >
                 -
             </div>
+
         </div>
 
+
         <div class="card">
-            <div>Beneficio</div>
+
+            <div class="card-title">
+                Ganancia
+            </div>
+
             <div
                 id="profitKpi"
                 class="kpi-value"
             >
                 -
             </div>
+
         </div>
 
+
         <div class="card">
-            <div>Margen</div>
+
+            <div class="card-title">
+                Margen
+            </div>
+
             <div
                 id="marginKpi"
                 class="kpi-value"
             >
                 -
             </div>
+
         </div>
 
+
         <div class="card">
-            <div>Pedidos</div>
+
+            <div class="card-title">
+                Pedidos
+            </div>
+
             <div
                 id="ordersKpi"
                 class="kpi-value"
             >
                 -
             </div>
+
         </div>
 
+
         <div class="card">
-            <div>Clientes</div>
+
+            <div class="card-title">
+                Clientes
+            </div>
+
             <div
                 id="customersKpi"
                 class="kpi-value"
             >
                 -
             </div>
+
         </div>
 
     </div>
 
+
+    <!-- ================================================== -->
+    <!-- GRÁFICOS                                           -->
+    <!-- ================================================== -->
+
     <div class="charts">
 
-        <canvas id="salesByCategoryChart"></canvas>
+        <div class="chart-container">
 
-        <canvas id="salesByRegionChart"></canvas>
+            <canvas
+                id="salesByCategoryChart"
+            ></canvas>
+
+        </div>
+
+
+        <div class="chart-container">
+
+            <canvas
+                id="salesByRegionChart"
+            ></canvas>
+
+        </div>
 
     </div>
 
+
+    <div class="footer">
+
+        Los datos del dashboard corresponden a una
+        instantánea serializada del DataFrame generado
+        durante el proceso analítico.
+
+    </div>
+
+</div>
+
+
 <script>
 
+    // ======================================================
+    // DATOS
+    // ======================================================
+
     /*
-     * Marcador utilizado por el generador Python.
-     *
-     * dashboard_generator.py reemplazará
-     * __DATA_JSON__ por los registros recuperados
-     * desde BigQuery.
-     */
+        Este marcador es reemplazado automáticamente
+        por src/dashboard_generator.py.
+
+        No eliminar __DATA_JSON__.
+    */
 
     const sourceData = __DATA_JSON__;
+
+
+    // ======================================================
+    // VARIABLES DE GRÁFICOS
+    // ======================================================
 
     let categoryChart = null;
     let regionChart = null;
 
+
+    // ======================================================
+    // OBTENER VALORES ÚNICOS
+    // ======================================================
 
     function uniqueValues(field) {
 
         return [
             ...new Set(
                 sourceData
-                    .map(row => row[field])
-                    .filter(value => value !== null)
+                    .map(
+                        row => row[field]
+                    )
+                    .filter(
+                        value =>
+                            value !== null &&
+                            value !== undefined
+                    )
             )
         ].sort();
 
     }
 
 
+    // ======================================================
+    // POBLAR FILTROS
+    // ======================================================
+
     function populateFilter(
         elementId,
         field
     ) {
 
-        const select = document.getElementById(
-            elementId
+        const select =
+            document.getElementById(
+                elementId
+            );
+
+        uniqueValues(
+            field
+        ).forEach(
+            value => {
+
+                const option =
+                    document.createElement(
+                        "option"
+                    );
+
+                option.value =
+                    value;
+
+                option.textContent =
+                    value;
+
+                select.appendChild(
+                    option
+                );
+
+            }
         );
-
-        uniqueValues(field).forEach(value => {
-
-            const option =
-                document.createElement("option");
-
-            option.value = value;
-            option.textContent = value;
-
-            select.appendChild(option);
-
-        });
 
     }
 
+
+    // ======================================================
+    // FILTRAR DATOS
+    // ======================================================
 
     function getFilteredData() {
 
@@ -242,68 +452,105 @@
                 "segmentFilter"
             ).value;
 
-        return sourceData.filter(row => {
 
-            const matchesYear =
-                !year ||
-                String(row.year) === year;
+        return sourceData.filter(
+            row => {
 
-            const matchesRegion =
-                !region ||
-                row.region === region;
+                const matchesYear =
+                    !year ||
+                    String(
+                        row.year
+                    ) === year;
 
-            const matchesCategory =
-                !category ||
-                row.category === category;
+                const matchesRegion =
+                    !region ||
+                    row.region ===
+                    region;
 
-            const matchesSegment =
-                !segment ||
-                row.segment === segment;
+                const matchesCategory =
+                    !category ||
+                    row.category ===
+                    category;
 
-            return (
-                matchesYear &&
-                matchesRegion &&
-                matchesCategory &&
-                matchesSegment
-            );
+                const matchesSegment =
+                    !segment ||
+                    row.segment ===
+                    segment;
 
-        });
+
+                return (
+                    matchesYear &&
+                    matchesRegion &&
+                    matchesCategory &&
+                    matchesSegment
+                );
+
+            }
+        );
 
     }
 
 
+    // ======================================================
+    // CALCULAR KPI
+    // ======================================================
+
     function calculateKpis(data) {
 
-        const sales = data.reduce(
-            (total, row) =>
-                total + Number(row.sales || 0),
-            0
-        );
+        const sales =
+            data.reduce(
+                (
+                    total,
+                    row
+                ) =>
+                    total +
+                    Number(
+                        row.sales || 0
+                    ),
+                0
+            );
 
-        const profit = data.reduce(
-            (total, row) =>
-                total + Number(row.profit || 0),
-            0
-        );
+
+        const profit =
+            data.reduce(
+                (
+                    total,
+                    row
+                ) =>
+                    total +
+                    Number(
+                        row.profit || 0
+                    ),
+                0
+            );
+
 
         const margin =
             sales !== 0
-                ? profit / sales
+                ? (
+                    profit /
+                    sales
+                ) * 100
                 : 0;
+
 
         const orders =
             new Set(
                 data.map(
-                    row => row.order_id
+                    row =>
+                        row.order_id
                 )
             ).size;
+
 
         const customers =
             new Set(
                 data.map(
-                    row => row.customer_id
+                    row =>
+                        row.customer_id
                 )
             ).size;
+
 
         return {
             sales,
@@ -316,52 +563,84 @@
     }
 
 
+    // ======================================================
+    // FORMATEAR MONEDA
+    // ======================================================
+
+    function formatCurrency(
+        value
+    ) {
+
+        return value.toLocaleString(
+            "es-EC",
+            {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            }
+        );
+
+    }
+
+
+    // ======================================================
+    // ACTUALIZAR KPI
+    // ======================================================
+
     function updateKpis(data) {
 
         const kpis =
-            calculateKpis(data);
+            calculateKpis(
+                data
+            );
+
 
         document.getElementById(
             "salesKpi"
         ).textContent =
-            kpis.sales.toLocaleString(
-                "es-EC",
-                {
-                    minimumFractionDigits: 2,
-                    maximumFractionDigits: 2
-                }
+            formatCurrency(
+                kpis.sales
             );
+
 
         document.getElementById(
             "profitKpi"
         ).textContent =
-            kpis.profit.toLocaleString(
-                "es-EC",
-                {
-                    minimumFractionDigits: 2,
-                    maximumFractionDigits: 2
-                }
+            formatCurrency(
+                kpis.profit
             );
+
 
         document.getElementById(
             "marginKpi"
         ).textContent =
-            (
-                kpis.margin * 100
-            ).toFixed(2) + "%";
+            kpis.margin
+                .toFixed(2)
+            + " %";
+
 
         document.getElementById(
             "ordersKpi"
         ).textContent =
-            kpis.orders;
+            kpis.orders
+                .toLocaleString(
+                    "es-EC"
+                );
+
 
         document.getElementById(
             "customersKpi"
         ).textContent =
-            kpis.customers;
+            kpis.customers
+                .toLocaleString(
+                    "es-EC"
+                );
 
     }
 
+
+    // ======================================================
+    // AGRUPAR VENTAS
+    // ======================================================
 
     function aggregateSales(
         data,
@@ -370,24 +649,42 @@
 
         const grouped = {};
 
-        data.forEach(row => {
 
-            const key =
-                row[field] || "Sin valor";
+        data.forEach(
+            row => {
 
-            if (!grouped[key]) {
-                grouped[key] = 0;
+                const key =
+                    row[field] ||
+                    "Sin valor";
+
+
+                if (
+                    grouped[key] ===
+                    undefined
+                ) {
+
+                    grouped[key] = 0;
+
+                }
+
+
+                grouped[key] +=
+                    Number(
+                        row.sales || 0
+                    );
+
             }
+        );
 
-            grouped[key] +=
-                Number(row.sales || 0);
-
-        });
 
         return grouped;
 
     }
 
+
+    // ======================================================
+    // ACTUALIZAR GRÁFICOS
+    // ======================================================
 
     function updateCharts(data) {
 
@@ -397,6 +694,7 @@
                 "category"
             );
 
+
         const regionData =
             aggregateSales(
                 data,
@@ -405,37 +703,79 @@
 
 
         if (categoryChart) {
+
             categoryChart.destroy();
+
         }
 
+
         if (regionChart) {
+
             regionChart.destroy();
+
         }
 
 
         categoryChart =
             new Chart(
+
                 document.getElementById(
                     "salesByCategoryChart"
                 ),
+
                 {
                     type: "bar",
 
                     data: {
+
                         labels:
                             Object.keys(
                                 categoryData
                             ),
 
-                        datasets: [{
-                            label:
-                                "Ventas por categoría",
+                        datasets: [
+                            {
+                                label:
+                                    "Ventas por categoría",
 
-                            data:
-                                Object.values(
-                                    categoryData
-                                )
-                        }]
+                                data:
+                                    Object.values(
+                                        categoryData
+                                    )
+                            }
+                        ]
+
+                    },
+
+                    options: {
+
+                        responsive: true,
+
+                        maintainAspectRatio:
+                            false,
+
+                        plugins: {
+
+                            title: {
+                                display: true,
+                                text:
+                                    "Ventas por categoría"
+                            },
+
+                            legend: {
+                                display: false
+                            }
+
+                        },
+
+                        scales: {
+
+                            y: {
+                                beginAtZero: true
+                            }
+
+                        }
+
                     }
                 }
             );
@@ -443,27 +783,64 @@
 
         regionChart =
             new Chart(
+
                 document.getElementById(
                     "salesByRegionChart"
                 ),
+
                 {
                     type: "bar",
 
                     data: {
+
                         labels:
                             Object.keys(
                                 regionData
                             ),
 
-                        datasets: [{
-                            label:
-                                "Ventas por región",
+                        datasets: [
+                            {
+                                label:
+                                    "Ventas por región",
 
-                            data:
-                                Object.values(
-                                    regionData
-                                )
-                        }]
+                                data:
+                                    Object.values(
+                                        regionData
+                                    )
+                            }
+                        ]
+
+                    },
+
+                    options: {
+
+                        responsive: true,
+
+                        maintainAspectRatio:
+                            false,
+
+                        plugins: {
+
+                            title: {
+                                display: true,
+                                text:
+                                    "Ventas por región"
+                            },
+
+                            legend: {
+                                display: false
+                            }
+
+                        },
+
+                        scales: {
+
+                            y: {
+                                beginAtZero: true
+                            }
+
+                        }
+
                     }
                 }
             );
@@ -471,14 +848,20 @@
     }
 
 
+    // ======================================================
+    // ACTUALIZAR DASHBOARD
+    // ======================================================
+
     function refreshDashboard() {
 
         const filteredData =
             getFilteredData();
 
+
         updateKpis(
             filteredData
         );
+
 
         updateCharts(
             filteredData
@@ -487,20 +870,27 @@
     }
 
 
+    // ======================================================
+    // INICIALIZACIÓN
+    // ======================================================
+
     populateFilter(
         "yearFilter",
         "year"
     );
+
 
     populateFilter(
         "regionFilter",
         "region"
     );
 
+
     populateFilter(
         "categoryFilter",
         "category"
     );
+
 
     populateFilter(
         "segmentFilter",
@@ -513,15 +903,20 @@
         "regionFilter",
         "categoryFilter",
         "segmentFilter"
-    ].forEach(id => {
+    ].forEach(
+        id => {
 
-        document.getElementById(id)
-            .addEventListener(
-                "change",
-                refreshDashboard
-            );
+            document
+                .getElementById(
+                    id
+                )
+                .addEventListener(
+                    "change",
+                    refreshDashboard
+                );
 
-    });
+        }
+    );
 
 
     refreshDashboard();
