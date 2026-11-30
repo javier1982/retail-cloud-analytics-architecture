@@ -40,15 +40,18 @@ def dataframe_to_records(
 
     # Convierte fechas y timestamps a texto ISO.
     for column in prepared.columns:
+
         if pd.api.types.is_datetime64_any_dtype(
             prepared[column]
         ):
+
             prepared[column] = (
                 prepared[column]
                 .dt.strftime("%Y-%m-%d")
             )
 
-    prepared = prepared.where(
+    # Convierte valores faltantes a None.
+    prepared = prepared.astype(object).where(
         pd.notnull(prepared),
         None,
     )
@@ -88,6 +91,7 @@ def load_template(
     )
 
     if not template_path.exists():
+
         raise FileNotFoundError(
             f"No existe la plantilla: "
             f"{template_path}"
@@ -130,6 +134,7 @@ def generate_dashboard(
     marker = "__DATA_JSON__"
 
     if marker not in template:
+
         raise ValueError(
             "La plantilla no contiene "
             "el marcador __DATA_JSON__."
@@ -174,6 +179,7 @@ def validate_generated_dashboard(
     )
 
     if not output_path.exists():
+
         raise FileNotFoundError(
             f"No existe el dashboard: "
             f"{output_path}"
@@ -183,17 +189,31 @@ def validate_generated_dashboard(
         encoding="utf-8"
     )
 
+    # Esta comprobación verifica si el marcador REAL
+    # quedó sin reemplazar en la declaración JavaScript.
+    # La palabra __DATA_JSON__ puede aparecer en comentarios
+    # del HTML sin representar un error.
+    unresolved_placeholder = (
+        "const sourceData = __DATA_JSON__;"
+        in html
+    )
+
     return {
+
         "exists": True,
+
         "size_bytes": (
             output_path.stat().st_size
         ),
+
         "contains_placeholder": (
-            "__DATA_JSON__" in html
+            unresolved_placeholder
         ),
+
         "contains_chartjs": (
             "Chart" in html
         ),
+
         "contains_source_data": (
             "const sourceData" in html
         ),
@@ -201,6 +221,7 @@ def validate_generated_dashboard(
 
 
 if __name__ == "__main__":
+
     print(
         "Generador reproducible del dashboard."
     )
