@@ -1,0 +1,16 @@
+{
+    "generated_at_utc": "2026-11-30T04:23:56.192604+00:00",
+    "source": "retailanalytics2026.retail_analytics.superstore_sales",
+    "exists": true,
+    "size_bytes": 7296226,
+    "rows": 9994,
+    "columns": 28,
+    "sales": 2297200.86,
+    "profit": 286397.02,
+    "margin": 12.47,
+    "orders": 5009,
+    "customers": 793,
+    "chartjs_version": "4.6.2",
+    "placeholder_resolved": true,
+    "source_data_embedded": true
+}
